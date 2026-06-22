@@ -98,6 +98,8 @@ For example, the study input might be the following:
 
 ```
 {
+  "waiting_for_admin_text": "Waiting for the admin to arrive!",
+  "waiting_for_phase1_text": "Almost ready for the experiment to begin!",
   "perspectives": [
     "FOR",
     "AGAINST"
