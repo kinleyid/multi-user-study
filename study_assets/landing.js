@@ -3,10 +3,10 @@ function update() {
 	var info = document.getElementById('info');
 	var expt_phase = get_expt_phase();
 	if (expt_phase == 'none') {
-		info.innerText = 'Waiting for admin to arrive.';
+		info.innerText = get_input_param('waiting_for_admin_text') || 'Waiting for admin to arrive.';
 	} else {
 		if (expt_phase == 'pre') {
-			info.innerText = 'Waiting for first phase to start.';
+			info.innerText = get_input_param('waiting_for_phase1_text') || 'Waiting for experiment to start.';
 			schedule_another_update = true;
 		} else {
 			jatos.startComponentByTitle(expt_phase);

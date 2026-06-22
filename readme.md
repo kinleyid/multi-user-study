@@ -67,6 +67,8 @@ Whether you are editing the "study input" or "batch input", you can use the same
 - `perspectives`: Names of the perspectives.
 - `query_participant_perspective`: Ask an initial question prior to the writing task querying which perspective each participant agrees with. This is necessary if `rating_allocation_mode` is set to `'opponents'` (see below). Options are `true` or `false`
 - `query_participant_perspective_text`: Text of question querying each participant's perspective. Defaults to `"Which perspective do you agree with?"`.
+- `waiting_for_admin_text`: Text displayed while waiting for admin to arrive. Defaults to `"Waiting for admin to arrive."`
+- `waiting_for_phase1_text`: Text displayed while waiting for phase 1 (writing) to start. Defaults to `"Waiting for experiment to start."`
 
 #### Writing phase parameters
 
