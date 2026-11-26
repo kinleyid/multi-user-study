@@ -5,7 +5,9 @@ var jsPsych = initJsPsych({
   on_finish: function() {
   	// upload results and go to final screen
   	upload_results_retry(jsPsych.data.get().csv(), final_screen);
-  }
+  },
+  on_trial_start: send_update_from_ptpt,
+  on_trial_finish: send_update_from_ptpt
 });
 
 jatos.onLoad(function() {
@@ -15,7 +17,13 @@ jatos.onLoad(function() {
     // Get perspectives
     var perspectives = get_input_param('perspectives');
     var writing_task = create_writing_task(perspectives);
-    jsPsych.run(writing_task);
+	  var ptpt_data = jatos.batchSession.get(id)
+    writing_task = skip_completed_trials(writing_task, ptpt_data, 'writing_data');
+    if (writing_task.length == 0) {
+    	final_screen();
+    } else {
+    	jsPsych.run(writing_task);
+    }
 });
 
 function create_writing_task(perspectives) {
@@ -62,8 +70,8 @@ function create_writing_task(perspectives) {
 				narrative_perspective: perspectives[i],
 				narrative_id: id + '-' + perspectives[i]
 			},
-			on_start: send_update_from_ptpt,
-	    on_finish: send_update_from_ptpt,
+			// on_start: send_update_from_ptpt,
+	    // on_finish: send_update_from_ptpt,
 	    on_load: function() { // implement word limit
 	    	var max_words = get_input_param('max_words');
 	    	var display_wordcount = get_input_param('display_wordcount') || false;
@@ -128,8 +136,13 @@ function create_writing_task(perspectives) {
 
 function final_screen() {
 	send_update_from_ptpt();
+	var final_msg = get_input_param('post_writing_message') || "Writing phase finished! Please keep this window open.";
 	var div = jsPsych.getDisplayElement();
-	div.innerHTML = get_input_param('post_writing_message') || "Writing phase finished! Please keep this window open.";
+	if (div) {
+		div.innerHTML = final_msg;
+	} else {
+		document.body.innerHTML = final_msg;
+	}
 	jatos.onBatchSession(possible_next_phase);
 }
 

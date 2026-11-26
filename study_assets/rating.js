@@ -1,21 +1,26 @@
 
 var id; // global container for "id" url parameter
+var narratives; // global container for narratives to be rated
 
 var jsPsych = initJsPsych({
   on_finish: function() {
   	// upload results and go to final screen
   	upload_results_retry(jsPsych.data.get().csv(), final_screen);
-  }
+  },
+  on_trial_start: send_update_from_ptpt,
+  on_trial_finish: send_update_from_ptpt
 });
 
 jatos.onLoad(function() {
     id = jatos.urlQueryParameters['id'];
     jsPsych.data.addProperties({batch: jatos.batchProperties.title, id: id, expt_phase: get_expt_phase()});
-    var narratives = allocate_narratives();
+    narratives = apply_allocation();
     var rating_task = create_rating_task(narratives);
+    var ptpt_data = jatos.batchSession.get(id);
+    rating_task = skip_completed_trials(rating_task, ptpt_data, 'rating_data');
     jsPsych.run(rating_task);
 });
-
+/*
 function allocate_narratives() {
 	var shared_data = jatos.batchSession.getAll();
 	var all_narratives = shared_data['admin']['narratives'];
@@ -92,6 +97,24 @@ function allocate_narratives() {
 	}
 	// Shuffle
 	allocated_narratives = jsPsych.randomization.shuffle(allocated_narratives);
+	return allocated_narratives;
+}
+*/
+
+function apply_allocation() {
+	var allocated_narratives = []
+	var admin_data = jatos.batchSession.get('admin');
+	var all_narratives = admin_data['narratives'];
+	var allocation = admin_data['allocation'][id];
+	// allocation specifies subject-perspective combos---pick them out of the array
+	var i;
+	for (i = 0; i < all_narratives.length; i++) {
+		var narrative = all_narratives[i];
+		if (allocation.includes(narrative['id'])) {
+			allocated_narratives.push(narrative);
+		}
+	}
+	shuffle(allocated_narratives)
 	return allocated_narratives;
 }
 

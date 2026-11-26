@@ -35,12 +35,21 @@ function get_expt_phase() {
 }
 
 function send_update_from_ptpt() {
+	var ptpt_data = jatos.batchSession.get(id);
+	var expt_phase = get_expt_phase();
+  	scratch = JSON.parse(ptpt_data['scratch']) || {};
+  	scratch[expt_phase + '_data'] = jsPsych.data.get();
+  	scratch[expt_phase + '_progress'] = jsPsych.getProgress();
+	scratch = JSON.stringify(scratch)
+	update_batch_data_retry('/' + id + '/scratch', scratch);
+	/*
 	var to_send = {
 		data: jsPsych.data.get(),
 		progress: jsPsych.getProgress()
 	}
 	to_send = JSON.stringify(to_send)
 	update_batch_data_retry('/' + id + '/scratch', to_send);
+	*/
 }
 
 function upload_results_retry(data, next_fn) {
@@ -48,11 +57,11 @@ function upload_results_retry(data, next_fn) {
 	jatos.submitResultData(data, next_fn, function() {upload_results_retry(data, next_fn)});
 }
 
-function parse_narrative_data(data) {
+function parse_narrative_data(scratch) {
 	// go from jsPsych's data format (extensive, complex) to a simpler format
 	var shared_data = jatos.batchSession.getAll();
 	var parsed = [];
-	var trials = data['data']['trials'];
+	var trials = scratch['writing_data']['trials'];
 	var i, trial;
 	for (i = 0; i < trials.length; i++) {
 		trial = trials[i];
@@ -123,11 +132,49 @@ function jatos_input_to_jspsych_trials(input, txt_replacements, data) {
 		if (data) {
 			curr_trial['data'] = data;
 		}
+		/*
 		// add functions to update batch data
 		curr_trial['on_start'] = send_update_from_ptpt;
 		curr_trial['on_finish'] = send_update_from_ptpt;
+		*/
 		// append to timeline
 		timeline.push(curr_trial);
 	}
 	return timeline;
+}
+
+function shuffle(array) {
+  var copy = array.slice();
+  var i, j, tmp;
+  for (i = 0; i < copy.length; i++) {
+    j = i + Math.floor(Math.random() * (copy.length - i));
+    // Swap em
+    tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+  return copy;  
+}
+
+function sampleWithoutReplacement(array, k) {
+  var shuffled = shuffle(array)
+  return shuffled.slice(0, k);
+}
+
+function skip_completed_trials(timeline, ptpt_data) {
+  // Check whether we've already started this task and the page has been reloaded
+  expt_phase = get_expt_phase();
+  var scratch = JSON.parse(ptpt_data['scratch']);
+  if (scratch) {
+	  if (scratch[expt_phase + '_data']) {
+	  	var trials = scratch[expt_phase + '_data'].trials;
+	  	var i;
+	  	for (i = 0; i < trials.length; i++) {
+	  		jsPsych.data.get().push(trials[i]);
+	  	}
+	  }
+  }
+  // Skip the trials we've already done
+  var skip_n = jsPsych.data.get().trials.length
+  return timeline.slice(skip_n);
 }

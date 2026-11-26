@@ -18,16 +18,28 @@
 			button {
 				margin: 10px;
 				font-family: monospace;
+				display: inline;
+			}
+			div {
+				margin: 5px;
+				border: 1px solid black;
 			}
 		</style>
 		<script src="jatos.js"></script>
-		<script src="shared-fns.js"></script>
-		<script src="admin.js"></script>
 	</head>
 	<body>
 		<h1>Admin page</h1>
-		<button id='begin-writing-button' disabled onclick="set_expt_phase('writing')">Begin writing</button><br>
-		<button id='begin-rating-button' disabled onclick="set_expt_phase('rating')">Begin rating</button><br>
+		<div>
+		<button id='begin-writing-button' disabled onclick="set_expt_phase('writing')">Begin writing</button>
+		<button id='begin-rating-button' disabled onclick="set_expt_phase('rating')">Begin rating</button>
+		</div>
+		<div>
+		<button id='collect-narratives-button' disabled onclick="collect_narratives()">Collect narratives</button>
+		<button id='generate-allocation-button' disabled onclick="generate_allocation()">Generate allocation</button>
+		<span style="background-color: lightgray;">Upload allocation: <input type="file" id="upload-allocation-input" accept="application/json,.json" /></span>
+		<button id='download-allocation-button' disabled onclick="download_allocation()">Download allocation</button>
+		</div>
+		<div id='admin-info' style="height: 100px; overflow-y: scroll;"></div>
 		<p id='admin-info'></p>
 		<table>
 			<thead>
@@ -40,6 +52,9 @@
 			<tbody id='info-table-body'>
 			</tbody>
 		</table>
+
+		<script src="shared-fns.js"></script>
+		<script src="admin.js"></script>
 	</body>
 </html>
 
