@@ -210,9 +210,11 @@ Distribute the links to participants. If they open them before you've opened the
 
 First, click "begin writing" to start the writing phase. Now the "writing progress" column will show which of the narratives participants are currently writing. When they confirm all their narratives, their "writing progress" will be "Done".
 
+Before moving on to the rating phase, it is necessary to collect all of the narratives and determing an allocation of narratives to raters. Once participants have finished writing, click "Collect narratives". You can either generate a new allocation by clicking "Generate allocation" and download it by clicking "Download allocation". To use a previously downloaded allocation, use the "Upload allocation" tool.
+
 ## Rating phase
 
-When the writing is complete, click "begin ratings" to begin the rating phase.
+When the writing is complete, the narratives are collected, and an allocation is set, click "Begin ratings" to begin the rating phase.
 
 <!-- # Technical details
 
